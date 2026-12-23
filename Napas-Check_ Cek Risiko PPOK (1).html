@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Napas-Check: Cek Risiko PPOK</title>
+<meta name="claude:search" content="Napas-Check adalah website skrining risiko PPOK (penyakit paru obstruktif kronik) untuk perokok dan mantan perokok usia 40 tahun ke atas. Pengguna mengisi kuesioner PUMA 7 item, melihat skor dan anjuran spirometri, membaca edukasi berhenti merokok dan latihan napas, serta memantau riwayat hasil. Tampilan biru kehijauan, ramah HP. Mirip kalkulator risiko kesehatan.">
+<style>
+:root{--bg:#f1f6f7;--card:#fff;--ink:#12313a;--mute:#4f6a72;--line:#cfdfe3;--accent:#1f7a8c;--accent-ink:#fff;--ok:#2d7d5a;--warn:#b4531a;--warn-bg:#fbeee4;--ok-bg:#e5f3ec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1d22;--card:#16292f;--ink:#e6f1f3;--mute:#9bb6bd;--line:#2a4249;--accent:#5bbccd;--accent-ink:#06222a;--ok:#6fcf9f;--warn:#f0a070;--warn-bg:#3a2519;--ok-bg:#173326;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1d22;--card:#16292f;--ink:#e6f1f3;--mute:#9bb6bd;--line:#2a4249;--accent:#5bbccd;--accent-ink:#06222a;--ok:#6fcf9f;--warn:#f0a070;--warn-bg:#3a2519;--ok-bg:#173326;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0 0 8px}
+h1{font-size:2rem}h2{font-size:1.3rem}
+.sub{color:var(--mute);margin:0 0 20px;max-width:56ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+label,.q{display:block;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.yn{display:flex;gap:8px}
+.yn label{flex:1;margin:0;font-weight:500;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center;cursor:pointer}
+.yn input{position:absolute;opacity:0;width:0}
+.yn input:checked+span{font-weight:700}
+.yn label:has(input:checked){background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.yn label:has(input:focus-visible),input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hint{font-size:.88rem;color:var(--mute);margin:4px 0 0;font-weight:400}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 18px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.err{color:var(--warn);font-weight:600;margin-top:10px;min-height:1.2em}
+.pg[hidden]{display:none}.steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 14px;font-size:.75rem}.steps li{flex:1;border-top:4px solid var(--line);padding-top:4px;color:var(--mute)}.steps li.on{border-color:var(--accent);color:var(--ink);font-weight:700}.steps li.done{border-color:var(--accent)}.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:10px 0}.chk input{width:20px;height:20px;margin-top:3px;flex:none}
+.gauge{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.ring{--p:0;width:132px;height:132px;border-radius:50%;background:conic-gradient(var(--c,var(--accent)) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none}
+.ring div{width:104px;height:104px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;font-family:Georgia,serif;font-size:2.2rem;line-height:1}
+.ring small{display:block;font:600 .75rem system-ui,sans-serif;color:var(--mute);margin-top:2px}
+.badge{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:700;font-size:.92rem}
+.hi{background:var(--warn-bg);color:var(--warn)}.lo{background:var(--ok-bg);color:var(--ok)}
+.note{border-left:4px solid var(--warn);background:var(--warn-bg);padding:10px 12px;border-radius:6px;margin:12px 0;font-size:.93rem}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{font-weight:700;cursor:pointer}
+ul{margin:8px 0 0;padding-left:20px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:110px;border-bottom:1px solid var(--line);margin:10px 0 4px;overflow-x:auto}
+.bar{flex:0 0 28px;background:var(--accent);border-radius:4px 4px 0 0;position:relative;min-height:3px}
+.bar.hi2{background:var(--warn)}
+.bar span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:.75rem}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.wrap{overflow-x:auto}
+footer{font-size:.84rem;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Napas-Check</h1>
+<p class="sub">Cek risiko PPOK dalam 2 menit. Cocok untuk perokok dan mantan perokok berusia 40 tahun ke atas. Hasilnya penjaringan awal, bukan diagnosis.</p>
+
+<ol class="steps" id="steps" aria-label="Langkah"><li>Persetujuan</li><li>Data diri</li><li>Gejala</li><li>Hasil</li><li>Edukasi</li></ol>
+<section class="card pg" id="p0">
+<h2>Langkah 1: Persetujuan</h2>
+<p class="sub" style="margin-bottom:8px">Napas-Check menanyakan usia, jenis kelamin, riwayat merokok, dan gejala napas Anda. Baca dan centang pernyataan berikut sebelum mulai.</p>
+<label class="chk" for="k1"><input type="checkbox" id="k1"><span>Saya mengerti hasil Napas-Check hanya penjaringan awal, bukan diagnosis penyakit.</span></label>
+<label class="chk" for="k2"><input type="checkbox" id="k2"><span>Saya akan mengisi data dan jawaban sesuai kondisi saya yang sebenarnya.</span></label>
+<label class="chk" for="k3"><input type="checkbox" id="k3"><span>Saya mengerti bila muncul tanda bahaya (sesak berat, bibir kebiruan, batuk darah), saya harus segera ke fasilitas kesehatan.</span></label>
+<label class="chk" for="simpan"><input type="checkbox" id="simpan"><span>Opsional: simpan hasil saya sebagai riwayat di perangkat ini. Data tidak dikirim ke server.</span></label>
+<div class="err" id="err0" role="alert"></div>
+<div class="nav"><button id="next0" type="button">Setuju dan mulai</button></div>
+</section>
+<section class="card pg" id="p1" hidden>
+<h2>Langkah 2: Data diri dan riwayat merokok</h2>
+<div class="row">
+<div><label for="usia">Usia (tahun)</label><input id="usia" type="number" min="18" max="110" inputmode="numeric"></div>
+<div><label for="sex">Jenis kelamin</label><select id="sex"><option value="">Pilih</option><option value="1">Laki-laki</option><option value="0">Perempuan</option></select></div>
+</div>
+<label for="status">Status merokok</label>
+<select id="status"><option value="">Pilih</option><option value="aktif">Perokok aktif</option><option value="mantan">Mantan perokok</option><option value="tidak">Tidak pernah merokok</option></select>
+<div class="row" id="smokebox">
+<div><label for="btg">Batang per hari</label><input id="btg" type="number" min="0" max="100" inputmode="numeric"></div>
+<div><label for="thn">Lama merokok (tahun)</label><input id="thn" type="number" min="0" max="80" inputmode="numeric"></div>
+</div>
+<p class="hint" id="pyhint">Pack-years = batang per hari ÷ 20 × lama merokok (tahun).</p>
+
+<div class="err" id="err1" role="alert"></div>
+<div class="nav"><button class="ghost" id="back1" type="button">Kembali</button><button id="next1" type="button">Lanjut ke gejala</button></div>
+</section>
+<section class="card pg" id="p2" hidden>
+<h2>Langkah 3: Gejala pernapasan</h2>
+<div class="q" id="q1">Apakah Anda sesak napas saat berjalan cepat di jalan datar atau menanjak ringan?</div>
+<div class="yn" role="radiogroup" aria-labelledby="q1"><label><input type="radio" name="d" value="1"><span>Ya</span></label><label><input type="radio" name="d" value="0"><span>Tidak</span></label></div>
+<div class="q" id="q2">Apakah Anda biasanya mengeluarkan dahak dari dada?</div>
+<div class="yn" role="radiogroup" aria-labelledby="q2"><label><input type="radio" name="s" value="1"><span>Ya</span></label><label><input type="radio" name="s" value="0"><span>Tidak</span></label></div>
+<div class="q" id="q3">Apakah Anda biasanya batuk padahal sedang tidak pilek?</div>
+<div class="yn" role="radiogroup" aria-labelledby="q3"><label><input type="radio" name="c" value="1"><span>Ya</span></label><label><input type="radio" name="c" value="0"><span>Tidak</span></label></div>
+<div class="q" id="q4">Apakah Anda pernah menjalani pemeriksaan spirometri (tiup alat uji paru)?</div>
+<div class="yn" role="radiogroup" aria-labelledby="q4"><label><input type="radio" name="p" value="1"><span>Pernah</span></label><label><input type="radio" name="p" value="0"><span>Belum pernah</span></label></div>
+
+<div class="q" id="q5">Apakah saat ini Anda mengalami salah satu tanda bahaya berikut? (centang jika ada)</div>
+<label class="chk" for="dg1"><input type="checkbox" name="dg" id="dg1"><span>Sesak napas berat atau memburuk mendadak</span></label>
+<label class="chk" for="dg2"><input type="checkbox" name="dg" id="dg2"><span>Bibir atau ujung jari kebiruan</span></label>
+<label class="chk" for="dg3"><input type="checkbox" name="dg" id="dg3"><span>Batuk darah</span></label>
+<label class="chk" for="dg4"><input type="checkbox" name="dg" id="dg4"><span>Bingung atau sangat mengantuk</span></label>
+<label class="chk" for="dg5"><input type="checkbox" name="dg" id="dg5"><span>Demam disertai dahak berubah warna atau bertambah banyak</span></label>
+<div class="err" id="err" role="alert"></div>
+<div class="nav"><button class="ghost" id="back2" type="button">Kembali</button><button id="go" type="button">Hitung risiko saya</button></div>
+</section>
+
+<section class="card pg" id="res" aria-live="polite" hidden>
+<h2>Langkah 4: Hasil skrining</h2>
+<div class="gauge">
+<div class="ring" id="ring"><div><span id="sc">0</span></div></div>
+<div><span class="badge" id="badge"></span><p id="msg" style="margin:8px 0 0"></p><p class="hint" id="pyout"></p></div>
+</div>
+<div class="note" id="elig" hidden></div>
+<h2 style="margin-top:20px">Yang bisa Anda lakukan</h2>
+<div id="act"></div>
+<div class="nav"><button class="ghost" id="again" type="button">Isi ulang</button><button id="to4" type="button">Lanjut ke edukasi</button></div>
+</section>
+
+<div class="pg" id="p4" hidden>
+<section class="card">
+<h2>Langkah 5: Edukasi untuk Anda</h2>
+<div id="edu"></div>
+<h2 style="margin-top:18px">Edukasi umum</h2>
+<details open><summary>Berhenti merokok</summary><ul><li>Berhenti merokok adalah langkah paling efektif untuk memperlambat penurunan fungsi paru.</li><li>Tetapkan tanggal berhenti, buang rokok dan korek, dan beri tahu keluarga agar mendukung Anda.</li><li>Tanyakan ke dokter atau puskesmas tentang konseling dan terapi pengganti nikotin.</li><li>Jika gagal, coba lagi. Banyak orang butuh beberapa kali percobaan.</li></ul></details>
+<details><summary>Latihan napas</summary><ul><li>Napas bibir mengerucut: tarik napas lewat hidung 2 hitungan, hembuskan pelan lewat bibir seperti bersiul 4 hitungan.</li><li>Napas diafragma: satu tangan di perut, tarik napas hingga perut naik, hembuskan perlahan hingga perut turun.</li><li>Lakukan 5 sampai 10 menit, beberapa kali sehari, dalam posisi duduk nyaman.</li></ul></details>
+<details><summary>Tanda bahaya: segera ke fasilitas kesehatan</summary><ul><li>Sesak napas yang berat atau memburuk mendadak.</li><li>Bibir atau ujung jari kebiruan.</li><li>Batuk darah.</li><li>Demam disertai dahak berubah warna atau jumlahnya bertambah banyak.</li><li>Bingung atau sangat mengantuk.</li></ul></details>
+<details><summary>Menjaga paru tetap sehat</summary><ul><li>Hindari asap rokok orang lain, asap dapur kayu, dan debu tanpa pelindung. Pakai masker saat bekerja di tempat berdebu.</li><li>Tetap aktif bergerak sesuai kemampuan, misalnya jalan kaki rutin.</li><li>Tanyakan ke tenaga kesehatan tentang vaksin influenza dan pneumonia.</li></ul></details>
+</section>
+
+<section class="card">
+<h2>Riwayat di perangkat ini</h2>
+<div id="hist"></div>
+<p style="margin:12px 0 0"><button class="ghost" id="clear" type="button">Hapus riwayat</button></p>
+<p class="hint">Riwayat hanya tersimpan di browser perangkat ini dan tidak dikirim ke mana pun.</p>
+</section>
+<div class="nav"><button class="ghost" id="back4" type="button">Kembali ke hasil</button><button id="again2" type="button">Cek ulang</button></div>
+</div>
+
+<footer>
+<p><b>Penting:</b> Napas-Check hanya penjaringan risiko, bukan diagnosis. PPOK dipastikan dengan spirometri oleh tenaga kesehatan. Hasil di bawah batas tidak menjamin paru Anda sehat, terutama jika gejala berlanjut.</p>
+<p>Kuesioner mengacu pada skor PUMA (López Varela dkk., Respirology 2016). Batas skor 5 atau lebih untuk anjuran spirometri sesuai studi di layanan primer Indonesia (Yunus dkk., Pneumologia 2024). Teks pertanyaan adalah terjemahan sementara, belum versi Bahasa Indonesia resmi yang divalidasi. Dibuat untuk tugas PjBL NCD sebagai prototipe.</p>
+</footer>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},KEY="napascheck.v1";
+function load(){try{var r=localStorage.getItem(KEY);return r?JSON.parse(r):[]}catch(e){return []}}
+function save(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+function val(n){var e=document.querySelector('input[name="'+n+'"]:checked');return e?+e.value:null}
+function py(){var s=$("status").value;if(s==="tidak")return 0;var b=parseFloat($("btg").value),t=parseFloat($("thn").value);if(isNaN(b)||isNaN(t))return null;return Math.round(b/20*t*10)/10}
+function upd(){var s=$("status").value;$("smokebox").style.display=s==="tidak"?"none":"";var p=py();$("pyhint").textContent=p===null?"Pack-years = batang per hari ÷ 20 × lama merokok (tahun).":"Perkiraan riwayat merokok Anda: "+p+" pack-years."}
+["status","btg","thn"].forEach(function(i){$(i).addEventListener("input",upd)});
+function hist(){var a=load(),h=$("hist");if(!a.length){h.innerHTML='<p class="hint" style="margin:0">Belum ada riwayat. Hasil pertama Anda akan muncul di sini setelah menghitung risiko.</p>';return}
+var bars="",rows="";a.slice(-12).forEach(function(x){bars+='<div class="bar'+(x.s>=5?' hi2':'')+'" style="height:'+Math.max(3,x.s/9*100)+'%" title="'+x.d+': skor '+x.s+'"><span>'+x.s+'</span></div>'});
+a.slice().reverse().slice(0,8).forEach(function(x){rows+="<tr><td>"+x.d+"</td><td>"+x.s+" / 9</td><td>"+(x.s>=5?"Periksa spirometri":"Di bawah batas")+"</td></tr>"});
+h.innerHTML='<div class="bars" aria-label="Grafik skor dari waktu ke waktu">'+bars+'</div><p class="hint" style="margin:0 0 10px">Skor per pemeriksaan (merah: 5 atau lebih)</p><div class="wrap"><table><tr><th>Tanggal</th><th>Skor</th><th>Hasil</th></tr>'+rows+"</table></div>"}
+$("go").addEventListener("click",function(){
+var age=parseInt($("usia").value,10),sex=$("sex").value,st=$("status").value,p=py(),d=val("d"),s=val("s"),c=val("c"),sp=val("p"),e=$("err");
+if(isNaN(age)||age<18||age>110){e.textContent="Isi usia dengan angka 18 sampai 110.";return}
+if(sex===""){e.textContent="Pilih jenis kelamin.";return}
+if(st===""){e.textContent="Pilih status merokok.";return}
+if(p===null){e.textContent="Isi batang per hari dan lama merokok. Jika tidak yakin, isi perkiraan Anda.";return}
+if(d===null||s===null||c===null||sp===null){e.textContent="Jawab keempat pertanyaan gejala dan spirometri.";return}
+e.textContent="";
+var a=age>=60?2:age>=50?1:0,k=p>30?2:p>=20?1:0,score=(+sex)+a+k+d+s+c+sp,hi=score>=5;var dg=document.querySelectorAll('input[name="dg"]:checked').length>0;
+$("sc").innerHTML=score+"<small>dari 9</small>";
+var r=$("ring");r.style.setProperty("--p",score/9*100);r.style.setProperty("--c",hi||dg?"var(--warn)":"var(--ok)");
+var b=$("badge");b.className="badge "+(hi||dg?"hi":"lo");b.textContent=dg?"Segera ke fasilitas kesehatan":hi?"Perlu pemeriksaan spirometri":"Di bawah batas risiko";
+$("msg").textContent=dg?"Anda mengalami tanda bahaya. Segera ke IGD atau fasilitas kesehatan hari ini, apa pun skor Anda.":hi?"Skor Anda 5 atau lebih. Disarankan memeriksakan paru dengan spirometri di puskesmas, rumah sakit, atau ke dokter paru.":"Skor Anda di bawah 5. Risiko PPOK belum tampak tinggi, tetapi tetap periksa jika gejala muncul atau memburuk.";
+$("pyout").textContent="Riwayat merokok: "+p+" pack-years.";
+var el=$("elig"),w=[];if(age<40)w.push("usia di bawah 40 tahun");if(st==="tidak"||p<10)w.push("riwayat merokok kurang dari 10 pack-years");
+if(w.length){el.hidden=false;el.textContent="Catatan: kuesioner PUMA dirancang untuk usia 40 tahun ke atas dengan riwayat merokok 10 pack-years atau lebih. Anda memiliki "+w.join(" dan ")+", jadi hasil ini kurang dapat diandalkan. Jika Anda bergejala, tetap konsultasikan ke tenaga kesehatan."}else{el.hidden=true}
+var act=dg?["Segera ke IGD atau fasilitas kesehatan terdekat hari ini.","Minta keluarga atau orang terdekat menemani Anda, jangan berangkat sendiri jika sesak.","Duduk tegak dan tenang sambil menunggu, serta jauhi asap rokok."]:hi?["Buat janji spirometri di fasilitas kesehatan terdekat dan bawa hasil ini.","Berhenti merokok atau kurangi sekarang. Minta bantuan konseling berhenti merokok.","Latih napas bibir mengerucut setiap hari."]:["Pertahankan tidak merokok, atau mulai berhenti jika Anda masih merokok.","Ulangi pemeriksaan ini tiap 6 sampai 12 bulan, atau lebih cepat jika gejala bertambah.","Jaga aktivitas fisik dan hindari paparan asap dan debu."];
+$("act").innerHTML="<ul>"+act.map(function(t){return"<li>"+t+"</li>"}).join("")+"</ul>";
+var ul=function(t,l){return"<details open><summary>"+t+"</summary><ul>"+l.map(function(x){return"<li>"+x+"</li>"}).join("")+"</ul></details>"},h="";
+if(dg){h+=ul("Hasil Anda: ada tanda bahaya",["Pergi ke IGD atau fasilitas kesehatan terdekat sekarang. Jika sesak berat, hubungi layanan darurat setempat (112) atau minta diantar.","Duduk tegak, longgarkan pakaian, dan tarik napas pelan sambil menunggu bantuan.","Bawa daftar obat dan hasil pemeriksaan paru sebelumnya bila ada.","Setelah kondisi stabil, tanyakan ke dokter tentang pemeriksaan spirometri."])}
+else if(hi){h+=ul("Hasil Anda: perlu pemeriksaan spirometri",["Spirometri adalah tes meniup alat untuk mengukur aliran udara dari paru. Tidak memakai jarum dan tidak sakit.","Skor 5 atau lebih bukan berarti pasti PPOK. Spirometri yang memastikannya.","Tanyakan ke puskesmas, rumah sakit, atau poli paru apakah alatnya tersedia dan kapan jadwalnya.","Tanyakan juga persiapannya, misalnya kapan terakhir boleh merokok dan apakah obat pelega napas perlu ditunda.","Jangan menunda. Pemeriksaan lebih awal memberi lebih banyak pilihan untuk menjaga fungsi paru."])}
+else{h+=ul("Hasil Anda: di bawah batas risiko",["Pertahankan paru sehat: tidak merokok atau terus berusaha berhenti, hindari asap dan debu.","Kenali gejala awal: batuk berlangsung lama, dahak berulang, atau mudah sesak saat beraktivitas.","Ulangi pemeriksaan ini 6 sampai 12 bulan lagi, atau lebih cepat jika gejala muncul."])}
+if(st==="aktif"){h+=ul("Karena Anda masih merokok",["Berhenti adalah langkah terpenting untuk melindungi paru Anda.","Tetapkan tanggal berhenti dalam 2 minggu ke depan dan beri tahu keluarga agar mendukung.","Tanyakan layanan konseling berhenti merokok di puskesmas atau ke dokter."])}
+else if(st==="mantan"){h+=ul("Sebagai mantan perokok",["Pertahankan keputusan Anda untuk tidak merokok lagi.","Hindari asap rokok orang lain dan tempat berdebu.","Risiko PPOK pada mantan perokok tetap ada, jadi tetap perhatikan gejala."])}
+if(d===1&&!dg){h+=ul("Karena Anda merasa sesak",["Latih napas bibir mengerucut: tarik napas lewat hidung 2 hitungan, hembuskan pelan lewat bibir 4 hitungan.","Atur aktivitas, istirahat sejenak saat sesak, dan jangan memaksakan diri."])}
+if(sp===1){h+=ul("Karena Anda pernah spirometri",["Bawa hasil spirometri sebelumnya saat periksa agar dokter bisa membandingkannya."])}
+$("edu").innerHTML=h;
+if($("simpan").checked){var arr=load();arr.push({d:new Date().toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}),s:score});save(arr.slice(-50));hist()}
+show("res")});
+var order=["p0","p1","p2","res","p4"];
+function show(id){order.forEach(function(x){$(x).hidden=x!==id});var n=order.indexOf(id);Array.prototype.forEach.call($("steps").children,function(li,i){li.className=i===n?"on":i<n?"done":""});window.scrollTo({top:0,behavior:"smooth"})}
+function reset(){document.querySelectorAll("input[type=number],select").forEach(function(x){x.value=""});document.querySelectorAll("input[type=radio],input[type=checkbox]").forEach(function(x){x.checked=false});$("err").textContent="";$("err1").textContent="";$("err0").textContent="";upd();show("p0")}
+$("next1").addEventListener("click",function(){var age=parseInt($("usia").value,10),e=$("err1");
+if(isNaN(age)||age<18||age>110){e.textContent="Isi usia dengan angka 18 sampai 110.";return}
+if($("sex").value===""){e.textContent="Pilih jenis kelamin.";return}
+if($("status").value===""){e.textContent="Pilih status merokok.";return}
+if(py()===null){e.textContent="Isi batang per hari dan lama merokok. Jika tidak yakin, isi perkiraan Anda.";return}
+e.textContent="";show("p2")});
+$("back2").addEventListener("click",function(){show("p1")});
+$("next0").addEventListener("click",function(){if(!($("k1").checked&&$("k2").checked&&$("k3").checked)){$("err0").textContent="Centang ketiga pernyataan pertama untuk melanjutkan.";return}$("err0").textContent="";show("p1")});
+$("back1").addEventListener("click",function(){show("p0")});
+$("to4").addEventListener("click",function(){show("p4")});
+$("back4").addEventListener("click",function(){show("res")});
+$("again").addEventListener("click",reset);$("again2").addEventListener("click",reset);
+show("p0");
+var armed=false;$("clear").addEventListener("click",function(){var b=$("clear");if(!armed){armed=true;b.textContent="Yakin? Klik lagi untuk menghapus";setTimeout(function(){armed=false;b.textContent="Hapus riwayat"},4000);return}armed=false;save([]);b.textContent="Hapus riwayat";hist()});
+upd();hist();
+})();
+</script>
+</body>
+</html>
